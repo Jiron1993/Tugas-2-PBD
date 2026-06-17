@@ -1,404 +1,288 @@
 package com.restoran;
 
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableModel;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.util.Scanner;
 
-// Form pengelolaan restoran: tambah, ubah harga, dan hapus menu
-public class PengelolaanRestoran extends JFrame {
+public class PengelolaanRestoran {
 
-    // komponen tabel untuk menampilkan daftar menu
-    private DefaultTableModel modelTabel;
-    private JTable            tabelMenu;
+    public static void tampilMenuPengelolaan(Scanner scanner) {
+        boolean kembali = false;
+        while (!kembali) {
+            System.out.println("\n==========================================");
+            System.out.println("        PENGELOLAAN RESTORAN             ");
+            System.out.println("==========================================");
+            System.out.println("1. Tambah Menu Baru");
+            System.out.println("2. Ubah Harga Menu");
+            System.out.println("3. Hapus Menu");
+            System.out.println("0. Kembali ke Menu Utama");
+            System.out.print("Pilih menu: ");
 
-    public PengelolaanRestoran(JFrame parent) {
-        setTitle("Pengelolaan Restoran Nusantara");
-        setSize(660, 480);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(parent);
+            String pilihan = scanner.nextLine().trim();
 
-        setupTampilan();
-    }
-
-    // ============================================================
-    // SETUP TAMPILAN JFRAME
-    // ============================================================
-    private void setupTampilan() {
-        setLayout(new BorderLayout(10, 10));
-
-        // ===== HEADER =====
-        JLabel header = new JLabel("PENGELOLAAN RESTORAN NUSANTARA", JLabel.CENTER);
-        header.setFont(new Font("SansSerif", Font.BOLD, 18));
-        header.setForeground(new Color(50, 100, 180));
-        header.setBorder(BorderFactory.createEmptyBorder(14, 0, 4, 0));
-
-        JLabel sub = new JLabel("Tambah, ubah harga, atau hapus menu restoran", JLabel.CENTER);
-        sub.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        sub.setForeground(Color.DARK_GRAY);
-
-        JPanel panelHeader = new JPanel(new BorderLayout());
-        panelHeader.add(header, BorderLayout.NORTH);
-        panelHeader.add(sub, BorderLayout.CENTER);
-        panelHeader.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
-
-        // ===== TABEL DAFTAR MENU =====
-        // kolom tabel: No., Nama Menu, Kategori, Harga
-        String[] kolomHeader = {"No.", "Nama Menu", "Kategori", "Harga"};
-        modelTabel = new DefaultTableModel(kolomHeader, 0) {
-            // tabel tidak bisa diedit langsung (harus lewat tombol)
-            public boolean isCellEditable(int row, int col) {
-                return false;
+            switch (pilihan) {
+                case "1":
+                    aksiTambahMenu(scanner);
+                    break;
+                case "2":
+                    aksiUbahHarga(scanner);
+                    break;
+                case "3":
+                    aksiHapusMenu(scanner);
+                    break;
+                case "0":
+                    kembali = true;
+                    break;
+                default:
+                    System.out.println("Pilihan tidak valid! Silakan masukkan 0, 1, 2, atau 3.");
             }
-        };
-
-        tabelMenu = new JTable(modelTabel);
-        tabelMenu.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        tabelMenu.setRowHeight(26);
-        tabelMenu.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabelMenu.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
-        tabelMenu.getColumnModel().getColumn(0).setPreferredWidth(40);
-        tabelMenu.getColumnModel().getColumn(1).setPreferredWidth(210);
-        tabelMenu.getColumnModel().getColumn(2).setPreferredWidth(100);
-        tabelMenu.getColumnModel().getColumn(3).setPreferredWidth(130);
-
-        refreshTabel(); // isi tabel dari array data
-
-        JScrollPane scrollTabel = new JScrollPane(tabelMenu);
-        scrollTabel.setBorder(BorderFactory.createTitledBorder("Daftar Menu  (klik baris untuk memilih)"));
-        scrollTabel.setPreferredSize(new Dimension(620, 280));
-
-        // ===== TOMBOL OPERASI =====
-        JButton btnTambah = new JButton("+ Tambah Menu");
-        btnTambah.setBackground(new Color(40, 130, 60));
-        btnTambah.setForeground(Color.WHITE);
-        btnTambah.setFocusPainted(false);
-        btnTambah.setFont(new Font("SansSerif", Font.BOLD, 12));
-
-        JButton btnUbah = new JButton("Ubah Harga");
-        btnUbah.setBackground(new Color(180, 130, 20));
-        btnUbah.setForeground(Color.WHITE);
-        btnUbah.setFocusPainted(false);
-        btnUbah.setFont(new Font("SansSerif", Font.BOLD, 12));
-
-        JButton btnHapus = new JButton("Hapus Menu");
-        btnHapus.setBackground(new Color(180, 40, 40));
-        btnHapus.setForeground(Color.WHITE);
-        btnHapus.setFocusPainted(false);
-        btnHapus.setFont(new Font("SansSerif", Font.BOLD, 12));
-
-        JButton btnKembali = new JButton("Kembali ke Menu Utama");
-        btnKembali.setBackground(new Color(100, 100, 100));
-        btnKembali.setForeground(Color.WHITE);
-        btnKembali.setFocusPainted(false);
-
-        // event listener tiap tombol
-        btnTambah.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                aksiTambahMenu();
-            }
-        });
-
-        btnUbah.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                aksiUbahHarga();
-            }
-        });
-
-        btnHapus.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                aksiHapusMenu();
-            }
-        });
-
-        // tutup jendela ini -> menu utama kembali aktif
-        btnKembali.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                dispose();
-            }
-        });
-
-        JPanel panelOps = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 6));
-        panelOps.add(btnTambah);
-        panelOps.add(btnUbah);
-        panelOps.add(btnHapus);
-
-        JPanel panelNav = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        panelNav.add(btnKembali);
-
-        JPanel panelBawah = new JPanel(new GridLayout(2, 1));
-        panelBawah.add(panelOps);
-        panelBawah.add(panelNav);
-        panelBawah.setBorder(BorderFactory.createEmptyBorder(4, 0, 10, 0));
-
-        // ===== FOOTER =====
-        JLabel footer = new JLabel("Tugas Praktik 1 - Pemrograman Java", JLabel.CENTER);
-        footer.setFont(new Font("SansSerif", Font.ITALIC, 11));
-        footer.setForeground(Color.GRAY);
-        footer.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
-
-        // susun semua panel ke frame
-        add(panelHeader, BorderLayout.NORTH);
-        add(scrollTabel, BorderLayout.CENTER);
-        add(panelBawah, BorderLayout.SOUTH);
-    }
-
-    // ============================================================
-    // REFRESH TABEL dari data array bersama (DataRestoran)
-    // Dipanggil setiap kali data berubah (tambah/ubah/hapus)
-    // ============================================================
-    private void refreshTabel() {
-        modelTabel.setRowCount(0); // kosongkan baris lama
-
-        // for loop: isi ulang tabel dari array
-        for (int i = 0; i < DataRestoran.jumlahMenu; i++) {
-            String hargaStr = String.format("Rp %,d", DataRestoran.hargaMenu[i]);
-            modelTabel.addRow(new Object[]{(i + 1), DataRestoran.namaMenu[i], DataRestoran.kategoriMenu[i], hargaStr});
         }
     }
 
+    // Tampilkan daftar menu bernomor untuk operasi pengelolaan
+    private static void tampilDaftarMenuPengelolaan() {
+        System.out.println("\n------------------------------------------");
+        System.out.println("  DAFTAR MENU SAAT INI");
+        System.out.println("------------------------------------------");
+        System.out.printf("%-4s %-22s %-10s %s%n", "No.", "Nama Menu", "Kategori", "Harga");
+        System.out.println("------------------------------------------");
+        for (int i = 0; i < DataRestoran.jumlahMenu; i++) {
+            System.out.printf("%-4d %-22s %-10s Rp %,d%n",
+                (i + 1),
+                DataRestoran.namaMenu[i],
+                DataRestoran.kategoriMenu[i],
+                DataRestoran.hargaMenu[i]);
+        }
+        System.out.println("------------------------------------------");
+    }
+
     // ============================================================
-    // AKSI TAMBAH MENU BARU
-    // Input lewat JOptionPane, validasi loop sampai nilai valid
+    // TAMBAH MENU BARU
     // ============================================================
-    private void aksiTambahMenu() {
+    private static void aksiTambahMenu(Scanner scanner) {
+        System.out.println("\n[ TAMBAH MENU BARU ]");
+
         if (DataRestoran.jumlahMenu >= DataRestoran.MAX_MENU) {
-            JOptionPane.showMessageDialog(this,
-                    "Daftar menu sudah penuh (" + DataRestoran.MAX_MENU + " item).\nHapus menu dulu.",
-                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+            System.out.println("Daftar menu sudah penuh (maks " + DataRestoran.MAX_MENU + " item). Hapus menu dulu.");
             return;
         }
 
-        // --- input nama (loop sampai valid & tidak duplikat) ---
+        // Input nama: loop while sampai valid dan tidak duplikat
         String nama;
         while (true) {
-            nama = JOptionPane.showInputDialog(this,
-                    "Nama menu baru:", "Tambah Menu", JOptionPane.PLAIN_MESSAGE);
-            if (nama == null) return;          // user tekan Cancel
-            nama = nama.trim();
+            System.out.print("Nama menu baru: ");
+            nama = scanner.nextLine().trim();
             if (nama.isEmpty()) {
-                JOptionPane.showMessageDialog(this,
-                        "Nama menu tidak boleh kosong!", "Input Tidak Valid",
-                        JOptionPane.WARNING_MESSAGE);
+                System.out.println("Nama menu tidak boleh kosong. Coba lagi.");
             } else if (cariIndexMenu(nama) != -1) {
-                JOptionPane.showMessageDialog(this,
-                        "Menu \"" + nama + "\" sudah ada. Gunakan nama lain.",
-                        "Input Tidak Valid", JOptionPane.WARNING_MESSAGE);
+                System.out.println("Menu \"" + nama + "\" sudah ada. Gunakan nama lain.");
             } else {
-                break; // nama valid
+                break;
             }
         }
 
-        // --- input harga (loop sampai angka > 0) ---
+        // Input harga: loop while sampai angka > 0
         int harga = 0;
-        while (true) {
-            String hargaStr = JOptionPane.showInputDialog(this,
-                    "Harga menu (Rp):", "Tambah Menu", JOptionPane.PLAIN_MESSAGE);
-            if (hargaStr == null) return;      // user tekan Cancel
+        while (harga <= 0) {
+            System.out.print("Harga menu (Rp): ");
+            String hargaStr = scanner.nextLine().trim();
             try {
-                harga = Integer.parseInt(hargaStr.trim());
-                if (harga > 0) break;
-                JOptionPane.showMessageDialog(this,
-                        "Harga harus lebih dari 0!", "Input Tidak Valid",
-                        JOptionPane.WARNING_MESSAGE);
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this,
-                        "Harga harus berupa angka!", "Input Tidak Valid",
-                        JOptionPane.WARNING_MESSAGE);
+                harga = Integer.parseInt(hargaStr);
+                if (harga <= 0) {
+                    System.out.println("Harga harus lebih dari 0. Coba lagi.");
+                    harga = 0;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Masukkan angka untuk harga. Coba lagi.");
             }
         }
 
-        // --- pilih kategori (Makanan / Minuman) ---
-        String[] opsiKategori = {"Makanan", "Minuman"};
-        int pilihanKat = JOptionPane.showOptionDialog(
-                this, "Pilih kategori menu:", "Tambah Menu",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
-                null, opsiKategori, opsiKategori[0]);
-        if (pilihanKat == JOptionPane.CLOSED_OPTION) return; // user tutup dialog
-        String kategori = opsiKategori[pilihanKat];
+        // Pilih kategori: loop while sampai input 1 atau 2
+        String kategori;
+        while (true) {
+            System.out.println("Kategori: 1. Makanan   2. Minuman");
+            System.out.print("Pilih kategori (1/2): ");
+            String katInput = scanner.nextLine().trim();
+            if (katInput.equals("1")) {
+                kategori = "Makanan";
+                break;
+            } else if (katInput.equals("2")) {
+                kategori = "Minuman";
+                break;
+            } else {
+                System.out.println("Pilihan tidak valid. Masukkan 1 atau 2.");
+            }
+        }
 
-        // --- konfirmasi sebelum menyimpan (tombol Ya / Tidak) ---
-        Object[] tombol = {"Ya", "Tidak"};
-        int konfirmasi = JOptionPane.showOptionDialog(
-                this,
-                "Konfirmasi tambah menu baru:\n" +
-                "  Nama     : " + nama + "\n" +
-                "  Harga    : Rp " + String.format("%,d", harga) + "\n" +
-                "  Kategori : " + kategori,
-                "Konfirmasi",
-                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE,
-                null, tombol, tombol[0]);
+        // Konfirmasi: do-while agar selalu baca setidaknya sekali
+        System.out.println("\nKonfirmasi tambah menu baru:");
+        System.out.println("  Nama     : " + nama);
+        System.out.printf("  Harga    : Rp %,d%n", harga);
+        System.out.println("  Kategori : " + kategori);
 
-        if (konfirmasi == 0) { // user pilih "Ya"
+        String konfirmasi;
+        do {
+            System.out.print("Apakah Anda yakin? (Ya/Tidak): ");
+            konfirmasi = scanner.nextLine().trim();
+            if (!konfirmasi.equalsIgnoreCase("Ya") && !konfirmasi.equalsIgnoreCase("Tidak")) {
+                System.out.println("Masukkan 'Ya' atau 'Tidak'.");
+            }
+        } while (!konfirmasi.equalsIgnoreCase("Ya") && !konfirmasi.equalsIgnoreCase("Tidak"));
+
+        if (konfirmasi.equalsIgnoreCase("Ya")) {
             DataRestoran.namaMenu[DataRestoran.jumlahMenu]     = nama;
             DataRestoran.hargaMenu[DataRestoran.jumlahMenu]    = harga;
             DataRestoran.kategoriMenu[DataRestoran.jumlahMenu] = kategori;
             DataRestoran.jumlahMenu++;
-            refreshTabel();
-            JOptionPane.showMessageDialog(this,
-                    "Menu \"" + nama + "\" berhasil ditambahkan!",
-                    "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("Menu \"" + nama + "\" berhasil ditambahkan!");
         } else {
-            JOptionPane.showMessageDialog(this,
-                    "Tambah menu dibatalkan. Tidak ada perubahan.",
-                    "Info", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("Tambah menu dibatalkan. Tidak ada perubahan.");
         }
     }
 
     // ============================================================
-    // AKSI UBAH HARGA MENU
-    // User klik baris di tabel -> input harga baru -> konfirmasi
+    // UBAH HARGA MENU
     // ============================================================
-    private void aksiUbahHarga() {
-        int idx = tabelMenu.getSelectedRow();
+    private static void aksiUbahHarga(Scanner scanner) {
+        System.out.println("\n[ UBAH HARGA MENU ]");
+        tampilDaftarMenuPengelolaan();
 
-        // if: pastikan ada baris yang dipilih dulu
-        if (idx == -1) {
-            JOptionPane.showMessageDialog(this,
-                    "Pilih menu yang ingin diubah harganya terlebih dahulu.\n" +
-                    "(Klik salah satu baris di tabel)",
-                    "Belum Ada Pilihan", JOptionPane.WARNING_MESSAGE);
-            return;
+        // Input nomor menu: loop while sampai valid
+        int idx = -1;
+        while (idx == -1) {
+            System.out.print("Masukkan nomor menu yang ingin diubah harganya: ");
+            String input = scanner.nextLine().trim();
+            try {
+                int nomor = Integer.parseInt(input);
+                if (nomor >= 1 && nomor <= DataRestoran.jumlahMenu) {
+                    idx = nomor - 1;
+                } else {
+                    System.out.println("Nomor tidak valid. Masukkan nomor 1-" + DataRestoran.jumlahMenu + ".");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Masukkan angka yang valid.");
+            }
         }
 
         String namaTerpilih = DataRestoran.namaMenu[idx];
         int    hargaLama    = DataRestoran.hargaMenu[idx];
 
-        // --- input harga baru (loop sampai angka > 0) ---
+        System.out.println("Menu terpilih : " + namaTerpilih);
+        System.out.printf("Harga lama    : Rp %,d%n", hargaLama);
+
+        // Input harga baru: loop while sampai angka > 0
         int hargaBaru = 0;
-        while (true) {
-            String hargaStr = JOptionPane.showInputDialog(this,
-                    "Menu terpilih : " + namaTerpilih + "\n" +
-                    "Harga lama    : Rp " + String.format("%,d", hargaLama) + "\n\n" +
-                    "Masukkan harga baru (Rp):",
-                    "Ubah Harga Menu", JOptionPane.PLAIN_MESSAGE);
-            if (hargaStr == null) return;      // user tekan Cancel
+        while (hargaBaru <= 0) {
+            System.out.print("Masukkan harga baru (Rp): ");
+            String hargaStr = scanner.nextLine().trim();
             try {
-                hargaBaru = Integer.parseInt(hargaStr.trim());
-                if (hargaBaru > 0) break;
-                JOptionPane.showMessageDialog(this,
-                        "Harga baru harus lebih dari 0!", "Input Tidak Valid",
-                        JOptionPane.WARNING_MESSAGE);
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this,
-                        "Harga harus berupa angka!", "Input Tidak Valid",
-                        JOptionPane.WARNING_MESSAGE);
+                hargaBaru = Integer.parseInt(hargaStr);
+                if (hargaBaru <= 0) {
+                    System.out.println("Harga harus lebih dari 0. Coba lagi.");
+                    hargaBaru = 0;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Masukkan angka yang valid. Coba lagi.");
             }
         }
 
-        // --- konfirmasi perubahan (tombol Ya / Tidak) ---
-        Object[] tombol = {"Ya", "Tidak"};
-        int konfirmasi = JOptionPane.showOptionDialog(
-                this,
-                "Konfirmasi ubah harga:\n" +
-                "  Menu       : " + namaTerpilih + "\n" +
-                "  Harga lama : Rp " + String.format("%,d", hargaLama) + "\n" +
-                "  Harga baru : Rp " + String.format("%,d", hargaBaru),
-                "Konfirmasi Ubah Harga",
-                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE,
-                null, tombol, tombol[0]);
+        // Konfirmasi dengan do-while
+        System.out.println("\nKonfirmasi ubah harga:");
+        System.out.println("  Menu       : " + namaTerpilih);
+        System.out.printf("  Harga lama : Rp %,d%n", hargaLama);
+        System.out.printf("  Harga baru : Rp %,d%n", hargaBaru);
 
-        if (konfirmasi == 0) { // user pilih "Ya"
+        String konfirmasi;
+        do {
+            System.out.print("Apakah Anda yakin? (Ya/Tidak): ");
+            konfirmasi = scanner.nextLine().trim();
+            if (!konfirmasi.equalsIgnoreCase("Ya") && !konfirmasi.equalsIgnoreCase("Tidak")) {
+                System.out.println("Masukkan 'Ya' atau 'Tidak'.");
+            }
+        } while (!konfirmasi.equalsIgnoreCase("Ya") && !konfirmasi.equalsIgnoreCase("Tidak"));
+
+        if (konfirmasi.equalsIgnoreCase("Ya")) {
             DataRestoran.hargaMenu[idx] = hargaBaru;
-            refreshTabel();
-            JOptionPane.showMessageDialog(this,
-                    "Harga \"" + namaTerpilih + "\" berhasil diubah!",
-                    "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("Harga \"" + namaTerpilih + "\" berhasil diubah menjadi Rp "
+                + String.format("%,d", hargaBaru) + "!");
         } else {
-            JOptionPane.showMessageDialog(this,
-                    "Perubahan harga dibatalkan. Tidak ada perubahan.",
-                    "Info", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("Perubahan harga dibatalkan. Tidak ada perubahan.");
         }
     }
 
     // ============================================================
-    // AKSI HAPUS MENU
-    // User klik baris di tabel -> konfirmasi -> geser array
+    // HAPUS MENU
     // ============================================================
-    private void aksiHapusMenu() {
-        // if: minimal 1 menu harus tetap ada
+    private static void aksiHapusMenu(Scanner scanner) {
+        System.out.println("\n[ HAPUS MENU ]");
+
+        // Nested if: cek jumlah menu sebelum melanjutkan
         if (DataRestoran.jumlahMenu <= 1) {
-            JOptionPane.showMessageDialog(this,
-                    "Minimal harus ada 1 menu. Tidak bisa dihapus semua.",
-                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+            System.out.println("Minimal harus ada 1 menu. Tidak bisa menghapus semua menu.");
             return;
         }
 
-        int idx = tabelMenu.getSelectedRow();
+        tampilDaftarMenuPengelolaan();
 
-        // if: pastikan ada baris yang dipilih dulu
-        if (idx == -1) {
-            JOptionPane.showMessageDialog(this,
-                    "Pilih menu yang ingin dihapus terlebih dahulu.\n" +
-                    "(Klik salah satu baris di tabel)",
-                    "Belum Ada Pilihan", JOptionPane.WARNING_MESSAGE);
-            return;
+        // Input nomor menu: loop while sampai valid
+        int idx = -1;
+        while (idx == -1) {
+            System.out.print("Masukkan nomor menu yang ingin dihapus: ");
+            String input = scanner.nextLine().trim();
+            try {
+                int nomor = Integer.parseInt(input);
+                if (nomor >= 1 && nomor <= DataRestoran.jumlahMenu) {
+                    idx = nomor - 1;
+                } else {
+                    System.out.println("Nomor tidak valid. Masukkan nomor 1-" + DataRestoran.jumlahMenu + ".");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Masukkan angka yang valid.");
+            }
         }
 
         String namaTerpilih     = DataRestoran.namaMenu[idx];
         int    hargaTerpilih    = DataRestoran.hargaMenu[idx];
         String kategoriTerpilih = DataRestoran.kategoriMenu[idx];
 
-        // --- konfirmasi penghapusan (tombol Ya / Tidak) ---
-        Object[] tombol = {"Ya", "Tidak"};
-        int konfirmasi = JOptionPane.showOptionDialog(
-                this,
-                "Konfirmasi hapus menu:\n" +
-                "  Nama     : " + namaTerpilih + "\n" +
-                "  Harga    : Rp " + String.format("%,d", hargaTerpilih) + "\n" +
-                "  Kategori : " + kategoriTerpilih + "\n\n" +
-                "Apakah Anda yakin ingin menghapus menu ini?",
-                "Konfirmasi Hapus Menu",
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE,
-                null, tombol, tombol[1]); // default ke "Tidak" agar aman
+        // Konfirmasi dengan do-while
+        System.out.println("\nKonfirmasi hapus menu:");
+        System.out.println("  Nama     : " + namaTerpilih);
+        System.out.printf("  Harga    : Rp %,d%n", hargaTerpilih);
+        System.out.println("  Kategori : " + kategoriTerpilih);
 
-        if (konfirmasi == 0) { // user pilih "Ya"
-            // for loop: geser elemen array ke kiri untuk mengisi slot yang dihapus
+        String konfirmasi;
+        do {
+            System.out.print("Apakah Anda yakin ingin menghapus menu ini? (Ya/Tidak): ");
+            konfirmasi = scanner.nextLine().trim();
+            if (!konfirmasi.equalsIgnoreCase("Ya") && !konfirmasi.equalsIgnoreCase("Tidak")) {
+                System.out.println("Masukkan 'Ya' atau 'Tidak'.");
+            }
+        } while (!konfirmasi.equalsIgnoreCase("Ya") && !konfirmasi.equalsIgnoreCase("Tidak"));
+
+        if (konfirmasi.equalsIgnoreCase("Ya")) {
+            // Geser elemen array ke kiri untuk menutup slot yang dihapus
             for (int i = idx; i < DataRestoran.jumlahMenu - 1; i++) {
                 DataRestoran.namaMenu[i]     = DataRestoran.namaMenu[i + 1];
                 DataRestoran.hargaMenu[i]    = DataRestoran.hargaMenu[i + 1];
                 DataRestoran.kategoriMenu[i] = DataRestoran.kategoriMenu[i + 1];
             }
-            // bersihkan slot terakhir
             DataRestoran.jumlahMenu--;
             DataRestoran.namaMenu[DataRestoran.jumlahMenu]     = null;
             DataRestoran.hargaMenu[DataRestoran.jumlahMenu]    = 0;
             DataRestoran.kategoriMenu[DataRestoran.jumlahMenu] = null;
 
-            refreshTabel();
-            JOptionPane.showMessageDialog(this,
-                    "Menu \"" + namaTerpilih + "\" berhasil dihapus!",
-                    "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("Menu \"" + namaTerpilih + "\" berhasil dihapus!");
         } else {
-            JOptionPane.showMessageDialog(this,
-                    "Penghapusan dibatalkan. Tidak ada perubahan.",
-                    "Info", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("Penghapusan dibatalkan. Tidak ada perubahan.");
         }
     }
 
-    // ============================================================
-    // CARI INDEX MENU BERDASARKAN NAMA (case-insensitive)
-    // Return index jika ditemukan, -1 jika tidak ada
-    // ============================================================
-    private int cariIndexMenu(String nama) {
+    // Cari index menu berdasarkan nama (case-insensitive), return -1 jika tidak ada
+    private static int cariIndexMenu(String nama) {
         String key = nama.trim().toLowerCase();
-        // for loop: bandingkan nama satu per satu
         for (int i = 0; i < DataRestoran.jumlahMenu; i++) {
-            if (DataRestoran.namaMenu[i].toLowerCase().equals(key)) return i;
+            if (DataRestoran.namaMenu[i].toLowerCase().equals(key)) {
+                return i;
+            }
         }
         return -1;
     }
